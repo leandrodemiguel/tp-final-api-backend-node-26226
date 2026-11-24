@@ -37,17 +37,17 @@ export const crear_producto = async (data) => {
 };
 
 export const borrar_producto = async (id) => {
-  const reference = doc(db, "productos", id);
+  const reference = doc(db, "productos", id); // Traemos la referencia al documento con el ID que nos pasó el usuario
 
-  const snapshot = await getDoc(reference);
+  const snapshot = await getDoc(reference); // Traemos el snapshot (foto) de ese documento
 
-  if (!snapshot.exists()) {
+  if (!snapshot.exists()) { // Si no existe el documento, devolvemos null
     return null;
   }
 
-  await deleteDoc(reference);
+  await deleteDoc(reference); // Si existe el documento, le damos la orden a la db para que lo borre
 
-  return {
+  return { // Le devolvemos al usuario el ID y los datos del producto borrado
     id: snapshot.id,
     ...snapshot.data(),
   };

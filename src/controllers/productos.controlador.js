@@ -54,17 +54,17 @@ export const borrar_producto_existente_id = async (req, res) => {
   try {
     const producto = await borrar_producto_existente(req.params.id);
 
-    if (!producto) {
+    if (!producto) { // Si el producto no existe o está mal el ID lanzamos un error
       return res.status(404).json({
         error: "Producto no encontrado",
       });
     }
 
-    res.json({
+    res.json({ // Si el ID está disponible, le damos al usuario un mensaje de ok + la info del producto eliminado
       message: "Producto eliminado correctamente",
       producto,
     });
-  } catch (error) {
+  } catch (error) { // Si hay un error, lanzamos el siguiente mensaje
     res.status(500).json({
       error: "Error al eliminar el producto",
     });
