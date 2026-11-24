@@ -13,7 +13,7 @@ export const obtener_producto = async (req, res) => {
   try {
     const producto = await buscar_un_producto(req.params.id);
 
-    if (!producto) {
+    if (!producto) { // Si no hay documento con el ID hacemos...
       return res.status(404).json({
         error: "Producto no encontrado",
       });
@@ -27,11 +27,11 @@ export const obtener_producto = async (req, res) => {
 
 export const guardar_producto_nuevo = async (req, res) => {
   try {
-    const { nombre, precio } = req.body ?? {};
+    const { nombre, precio } = req.body ?? {}; // "?? {}" sirve para que si el usuario manda un POST vacío o con errores creo un objeto vacío y evito el error
 
-    if (
+    if ( // validaciones
       typeof nombre !== "string" ||
-      !nombre.trim() ||
+      !nombre.trim() || // Sacamos blancos extra
       typeof precio !== "number" ||
       precio <= 0
     ) {
@@ -40,7 +40,7 @@ export const guardar_producto_nuevo = async (req, res) => {
       });
     }
 
-    const producto = await crear_producto_nuevo({ nombre, precio });
+    const producto = await crear_producto_nuevo({ nombre, precio }); // Solo pasamos los datos que necesitamos. Si el usuario mandó mas datos, los ignoramos (por seguridad)
     res.status(201).json(producto);
 
   } catch (error) {

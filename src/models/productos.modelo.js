@@ -14,14 +14,14 @@ export const todos_los_productos = async () => {
 };
 
 export const producto_por_id = async (id) => {
-  const reference = doc(db, "productos", id);
-  const snapshot = await getDoc(reference);
+  const reference = doc(db, "productos", id); // Hace una referencia al documento con el ID solicitado
+  const snapshot = await getDoc(reference); // Traigo un snapshot SOLO de ese documento (No de toda la base!)
 
-  if (!snapshot.exists()) {
+  if (!snapshot.exists()) { // Si el documento no existe...
     return null;
   }
 
-  return {
+  return { // Si esxiste sacamos todos los datos que necesitamos.
     id: snapshot.id,
     ...snapshot.data(),
   };
@@ -31,7 +31,7 @@ export const crear_producto = async (data) => {
   const reference = await addDoc(lista_de_productos, data);
 
   return {
-    id: reference.id,
+    id: reference.id, // Con la referencia sacamos el ID automático que le puso al documento nuevo la db.
     ...data,
   };
 };
