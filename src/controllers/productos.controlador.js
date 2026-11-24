@@ -27,22 +27,22 @@ export const obtener_producto = async (req, res) => {
 
 export const guardar_producto_nuevo = async (req, res) => {
   try {
-    const { title, price } = req.body ?? {};
+    const { nombre, precio } = req.body ?? {};
 
     if (
       typeof nombre !== "string" ||
-      !title.trim() ||
+      !nombre.trim() ||
       typeof precio !== "number" ||
-      price <= 0
+      precio <= 0
     ) {
       return res.status(400).json({
         error: "Se necesitan un nombre y un precio válidos para registrar un nuevo producto",
       });
     }
 
-    const book = await crear_producto_nuevo({ title, price });
+    const producto = await crear_producto_nuevo({ nombre, precio });
+    res.status(201).json(producto);
 
-    res.status(201).json(book);
   } catch (error) {
     res.status(500).json({
       error: "Error al crear producto",

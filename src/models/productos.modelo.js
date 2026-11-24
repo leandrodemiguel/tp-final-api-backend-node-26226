@@ -22,8 +22,8 @@ export const producto_por_id = async (id) => {
   }
 
   return {
-    ...snapshot.data(),
     id: snapshot.id,
+    ...snapshot.data(),
   };
 };
 
@@ -31,8 +31,8 @@ export const crear_producto = async (data) => {
   const reference = await addDoc(lista_de_productos, data);
 
   return {
-    ...data,
     id: reference.id,
+    ...data,
   };
 };
 
@@ -48,7 +48,7 @@ export const borrar_producto = async (id) => {
   await deleteDoc(reference);
 
   return {
-    ...snapshot.data(),
     id: snapshot.id,
+    ...snapshot.data(),
   };
 };
