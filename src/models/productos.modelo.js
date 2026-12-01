@@ -1,4 +1,4 @@
-import { collection, getDocs, doc, getDoc, addDoc, deleteDoc } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc, addDoc, deleteDoc, updateDoc } from "firebase/firestore";
 import { db } from "../config/firebase.js";
 
 const lista_de_productos = collection(db, "productos");
@@ -21,7 +21,7 @@ export const producto_por_id = async (id) => {
     return null;
   }
 
-  return { // Si esxiste sacamos todos los datos que necesitamos.
+  return { // Si existe sacamos todos los datos que necesitamos.
     id: snapshot.id,
     ...snapshot.data(),
   };
@@ -34,6 +34,23 @@ export const crear_producto = async (data) => {
     id: reference.id, // Con la referencia sacamos el ID automático que le puso al documento nuevo la db.
     ...data,
   };
+};
+
+export const actualizar_producto = async (id, data) => {
+    const reference = doc(db, "productos", id); // Obtenemos la referencia al documento que queremos modificar.
+
+    const snapshot = await getDoc(reference); // Vemos si el documento existe.
+
+    if (!snapshot.exists()) { // Si NO existe devolvemos "nulo".
+        return null;
+    }
+
+    await updateDoc(reference, data); // Si todo salió bien y encontramos el documento, actualizamos los datos en Firestore.
+
+    return { // Devolvemos el producto actualizado con su ID.
+        id: snapshot.id,
+        ...data,
+    };
 };
 
 export const borrar_producto = async (id) => {
