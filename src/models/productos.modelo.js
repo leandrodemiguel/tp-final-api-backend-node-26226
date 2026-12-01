@@ -1,17 +1,28 @@
-import { collection, getDocs, doc, getDoc, addDoc, deleteDoc, updateDoc } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc, addDoc, deleteDoc, updateDoc, query, where } from "firebase/firestore";
 import { db } from "../config/firebase.js";
 
 const lista_de_productos = collection(db, "productos");
 
-export const todos_los_productos = async () => {
-  const snapshot = await getDocs(lista_de_productos); // snapshot trae una "foto" de la colección
+export const todos_los_productos = async (categoriaId) => {
 
-  return snapshot.docs.map((item) => ({
-    // Creamos un array nuevo con todos los datos del producto
-    id: item.id, // Además de los datos le sumamos que nos traiga el ID, en firebase el ID está separado del resto de los datos del documento.
-    ...item.data()
-  }));
+    let consulta = lista_de_productos;
+
+    if (categoriaId) {
+        consulta = query(
+            lista_de_productos,
+            where("categoriaId", "==", categoriaId)
+        ); // La ventaja acá es que el filtrado se realiza directamente en Firestore, en lugar de descargar todos los productos y filtrarlos después en JavaScript.
+    }
+
+    const snapshot = await getDocs(consulta); // Ejecutamos la consulta y recuperamos los resultados.
+
+    return snapshot.docs.map((item) => ({
+        // Creamos un array nuevo con todos los datos del producto
+        id: item.id, // Además de los datos le sumamos que nos traiga el ID, en firebase el ID está separado del resto de los datos del documento.
+        ...item.data(),
+    }));
 };
+
 
 export const producto_por_id = async (id) => {
   const reference = doc(db, "productos", id); // Hace una referencia al documento con el ID solicitado

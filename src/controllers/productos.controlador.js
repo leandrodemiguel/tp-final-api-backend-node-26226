@@ -1,12 +1,17 @@
 import { listar_todos_los_productos, buscar_un_producto, crear_producto_nuevo, actualizar_producto_existente, borrar_producto_existente } from "../services/productos.servicios.js";
+import { buscar_una_categoria } from "../services/categorias.servicios.js";
 
 export const obtener_productos = async (req, res) => {
-  try { // usamos try y catch para atajar posibles errores
-    const productos = await listar_todos_los_productos();
-    res.json(productos);
-  } catch (error) {
-    res.status(500).json({ error: "Error al obtener productos" });
-  }
+    try { // usamos try y catch para atajar posibles errores
+        const categoriaId = req.query.categoriaId; // permite acceder a los parámetros que vienen en la URL después del signo '?'.
+        const productos = await listar_todos_los_productos(categoriaId);
+        res.json(productos);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: "Error al obtener productos",
+        });
+    }
 };
 
 export const obtener_producto = async (req, res) => {
@@ -26,46 +31,74 @@ export const obtener_producto = async (req, res) => {
 };
 
 export const guardar_producto_nuevo = async (req, res) => {
-  try {
-    const { nombre, precio } = req.body ?? {}; // "?? {}" sirve para que si el usuario manda un POST vacío o con errores creo un objeto vacío y evito el error
+    try {
+        const { nombre, precio, categoriaId } = req.body ?? {}; // "?? {}" sirve para que si el usuario manda un POST vacío o con errores creo un objeto vacío y evito el error. Incorporamos las categorías
 
-    if ( // validaciones. Comprobamos que:
-         // * el nombre sea un string.
-         // * el nombre no esté vacío ni contenga solamente espacios.
-         // * el precio sea un número.
-         // * el precio sea mayor que cero.
-      typeof nombre !== "string" ||
-      !nombre.trim() || // Sacamos blancos extra
-      typeof precio !== "number" ||
-      precio <= 0
-    ) {
-      return res.status(400).json({
-        error: "Se necesitan un nombre y un precio válidos para registrar un nuevo producto",
-      });
+        if (
+            // validaciones. Comprobamos que:
+            // * el nombre y el "categoriaId" sean un strings.
+            // * el nombre y el "categoriaId" no estén vacíos ni contengan solamente espacios.
+            // * el precio sea un número.
+            // * el precio sea mayor que cero.
+            typeof nombre !== "string" ||
+            !nombre.trim() || // Sacamos blancos extra
+            typeof precio !== "number" ||
+            precio <= 0 ||
+            typeof categoriaId !== "string" ||
+            !categoriaId.trim()
+        ) {
+            return res.status(400).json({
+                error: "Se necesitan un nombre, un precio y una categoría válidos para registrar un nuevo producto",
+            });
+        }
+
+        const categoria = await buscar_una_categoria(categoriaId.trim());
+
+        if (!categoria) {
+            return res.status(400).json({
+                error: "La categoría indicada no existe",
+            });
+        }
+
+        const producto = await crear_producto_nuevo({ // Solo pasamos los datos que necesitamos. Si el usuario mandó mas datos, los ignoramos (por seguridad)
+            nombre: nombre.trim(),
+            precio,
+            categoriaId: categoria.id,
+        });
+
+        res.status(201).json(producto);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            error: "Error al crear producto",
+        });
     }
-
-    const producto = await crear_producto_nuevo({ nombre, precio }); // Solo pasamos los datos que necesitamos. Si el usuario mandó mas datos, los ignoramos (por seguridad)
-    res.status(201).json(producto);
-
-  } catch (error) {
-    res.status(500).json({
-      error: "Error al crear producto",
-    });
-  }
 };
 
 export const actualizar_producto_existente_id = async (req, res) => {
     try {
-        const { nombre, precio } = req.body ?? {}; // Como en la función anterior, usamos '?? {}' para evitar problemas si el cuerpo viene vacío o no está definido.
+        const { nombre, precio, categoriaId } = req.body ?? {}; // Como en la función anterior, usamos '?? {}' para evitar problemas si el cuerpo viene vacío o no está definido.
 
         if (
             typeof nombre !== "string" ||
             !nombre.trim() ||
             typeof precio !== "number" ||
-            precio <= 0
+            precio <= 0 ||
+            typeof categoriaId !== "string" ||
+            !categoriaId.trim()
         ) {
             return res.status(400).json({
-                error: "Se necesitan un nombre y un precio válidos para actualizar el producto",
+                error: "Se necesitan un nombre, un precio y una categoría válidos para actualizar el producto",
+            });
+        }
+
+        const categoria = await buscar_una_categoria(categoriaId.trim());
+
+        if (!categoria) {
+            return res.status(400).json({
+                error: "La categoría indicada no existe",
             });
         }
 
@@ -74,6 +107,7 @@ export const actualizar_producto_existente_id = async (req, res) => {
             {
                 nombre: nombre.trim(), // Guardamos el nombre sin espacios innecesarios al principio o al final.
                 precio,
+                categoriaId: categoria.id,
             }
         );
 
@@ -86,6 +120,8 @@ export const actualizar_producto_existente_id = async (req, res) => {
         res.json(producto); // Devolvemos el producto actualizado.
 
     } catch (error) {
+        console.error(error);
+
         res.status(500).json({
             error: "Error al actualizar el producto",
             // Como en la función anterior, si ocurre un problema durante la operación, devolvemos un error 500.
