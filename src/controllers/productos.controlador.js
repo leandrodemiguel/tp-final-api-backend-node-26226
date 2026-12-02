@@ -1,33 +1,61 @@
 import { listar_todos_los_productos, buscar_un_producto, crear_producto_nuevo, actualizar_producto_existente, borrar_producto_existente } from "../services/productos.servicios.js";
-import { buscar_una_categoria } from "../services/categorias.servicios.js";
+import { buscar_una_categoria, listar_todas_las_categorias } from "../services/categorias.servicios.js";
 
 export const obtener_productos = async (req, res) => {
     try { // usamos try y catch para atajar posibles errores
-        const categoriaId = req.query.categoriaId; // permite acceder a los parámetros que vienen en la URL después del signo '?'.
-        const productos = await listar_todos_los_productos(categoriaId);
-        res.json(productos);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            error: "Error al obtener productos",
+        const productos = await listar_todos_los_productos(
+            req.query.categoriaId, // permite acceder a los parámetros que vienen en la URL después del signo '?'.
+        );
+
+        const categorias = await listar_todas_las_categorias();
+
+        const productos_con_categoria = productos.map((producto) => {
+            const categoria = categorias.find(
+                (item) => item.id === producto.categoriaId,
+            );
+
+            return {
+                ...producto,
+                categoria: categoria ? categoria.nombre : null,
+            };
         });
+
+        res.json(productos_con_categoria);
+    } catch (error) {
+        res.status(500).json({ error: "Error al obtener productos" });
     }
+    /*
+      Obtenemos los productos, manteniendo el filtro por categoriaId que ya implementamos.
+      Obtenemos todas las categorías.
+      Recorremos los productos con .map().
+      Buscamos la categoría cuyo id coincide con el categoriaId del producto.
+      Agregamos la propiedad categoria con el nombre correspondiente.
+    */
 };
 
 export const obtener_producto = async (req, res) => {
-  try {
-    const producto = await buscar_un_producto(req.params.id);
+    try {
+        const producto = await buscar_un_producto(req.params.id);
 
-    if (!producto) { // Si no hay documento con el ID hacemos...
-      return res.status(404).json({
-        error: "Producto no encontrado",
-      });
+        if (!producto) { // Si no hay documento con el ID hacemos...
+            return res.status(404).json({
+                error: "Producto no encontrado",
+            });
+        }
+
+        const categoria = await buscar_una_categoria(
+            producto.categoriaId,
+        );
+
+        const producto_con_categoria = {
+            ...producto,
+            categoria: categoria ? categoria.nombre : null,
+        };
+
+        res.json(producto_con_categoria);
+    } catch (error) {
+        res.status(500).json({ error: "Error al obtener producto" });
     }
-
-    res.json(producto);
-  } catch (error) {
-    res.status(500).json({ error: "Error al obtener producto" });
-  }
 };
 
 export const guardar_producto_nuevo = async (req, res) => {
@@ -52,22 +80,29 @@ export const guardar_producto_nuevo = async (req, res) => {
             });
         }
 
-        const categoria = await buscar_una_categoria(categoriaId.trim());
+        const categoria1 = await buscar_una_categoria(categoriaId.trim());
 
-        if (!categoria) {
+        if (!categoria1) {
             return res.status(400).json({
                 error: "La categoría indicada no existe",
             });
         }
 
-        const producto = await crear_producto_nuevo({ // Solo pasamos los datos que necesitamos. Si el usuario mandó mas datos, los ignoramos (por seguridad)
-            nombre: nombre.trim(),
+
+        const producto = await crear_producto_nuevo({
+            nombre: nombre.trim(), // Solo pasamos los datos que necesitamos. Si el usuario mandó mas datos, los ignoramos (por seguridad)
             precio,
-            categoriaId: categoria.id,
+            categoriaId,
         });
 
-        res.status(201).json(producto);
+        const categoria2 = await buscar_una_categoria(producto.categoriaId);
 
+        const producto_con_categoria = {
+            ...producto,
+            categoria: categoria2 ? categoria2.nombre : null,
+        };
+
+        res.status(201).json(producto_con_categoria);
     } catch (error) {
         console.error(error);
 
@@ -94,9 +129,9 @@ export const actualizar_producto_existente_id = async (req, res) => {
             });
         }
 
-        const categoria = await buscar_una_categoria(categoriaId.trim());
+        const categoria1 = await buscar_una_categoria(categoriaId.trim());
 
-        if (!categoria) {
+        if (!categoria1) {
             return res.status(400).json({
                 error: "La categoría indicada no existe",
             });
@@ -107,7 +142,7 @@ export const actualizar_producto_existente_id = async (req, res) => {
             {
                 nombre: nombre.trim(), // Guardamos el nombre sin espacios innecesarios al principio o al final.
                 precio,
-                categoriaId: categoria.id,
+                categoriaId: categoria1.id,
             }
         );
 
@@ -117,7 +152,14 @@ export const actualizar_producto_existente_id = async (req, res) => {
             });
         }
 
-        res.json(producto); // Devolvemos el producto actualizado.
+        const categoria2 = await buscar_una_categoria(producto.categoriaId);
+
+        const producto_con_categoria = {
+            ...producto,
+            categoria: categoria2 ? categoria2.nombre : null,
+        };
+
+        res.json(producto_con_categoria); // Devolvemos el producto actualizado.
 
     } catch (error) {
         console.error(error);
@@ -132,22 +174,36 @@ export const actualizar_producto_existente_id = async (req, res) => {
 };
 
 export const borrar_producto_existente_id = async (req, res) => {
-  try {
-    const producto = await borrar_producto_existente(req.params.id);
+    try {
+        const producto = await borrar_producto_existente(req.params.id);
 
-    if (!producto) { // Si el producto no existe o está mal el ID lanzamos un error
-      return res.status(404).json({
-        error: "Producto no encontrado",
-      });
+        if (!producto) {
+            return res.status(404).json({
+                error: "Producto no encontrado",
+            });
+        }
+
+        // Buscamos la categoría del producto eliminado.
+        const categoria = await buscar_una_categoria(
+            producto.categoriaId
+        );
+
+        // Agregamos el nombre de la categoría al producto.
+        const producto_con_categoria = {
+            ...producto,
+            categoria: categoria ? categoria.nombre : null,
+        };
+
+        res.json({
+            message: "Producto eliminado correctamente",
+            producto: producto_con_categoria,
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            error: "Error al eliminar el producto",
+        });
     }
-
-    res.json({ // Si el ID está disponible, le damos al usuario un mensaje de ok + la info del producto eliminado
-      message: "Producto eliminado correctamente",
-      producto,
-    });
-  } catch (error) { // Si hay un error, lanzamos el siguiente mensaje
-    res.status(500).json({
-      error: "Error al eliminar el producto",
-    });
-  }
 };
