@@ -2,7 +2,7 @@
 
 # Descripción
 
-Esta es una API simple para gestionar productos. Permite leer, crear, actualizar y eliminar productos. También tiene incorporada seguridad para que una persona no autenticada no pueda crear, actualizar ni eliminar productos. Las operaciones de lectura soin públicas. Por último, la API permite filtrar por ID de producto y por categoría.
+Esta es una API simple para gestionar productos. Permite leer, crear, actualizar y eliminar productos. También tiene incorporada seguridad para que una persona no autenticada no pueda crear, actualizar ni eliminar productos. Las operaciones de lectura son públicas. Por último, la API permite filtrar por ID de producto y por categoría.
 
 ## Paquetes
 
@@ -32,19 +32,19 @@ npm i express cors dotenv firebase jsonwebtoken bcryptjs
 
 ## Contrato de productos
 
-| Necesidad                                        | Método | Endpoint                         | Respuesta esperada                              | Estado principal esperado | Ejemplo de respuesta |
-| ------------------------------------------------ | ------ | -------------------------------- | ----------------------------------------------- | ------------------------- | -------------------- |
-| aStatus de la API.                               | GET    | `BASEURL`                        | Objeto en JSON                                  | 200                       | 1                    |
-| aListar Productos.                               | GET    | `/api/productos`                 | Array Productos en JSON                         | 200                       | 2                    |
-| aObtener un producto.                            | GET    | `/api/productos/:id`             | Objeto Producto en JSON                         | 200                       | 3                    |
-| aObtener productos de una categoría.             | GET    | `/api/productos?categoriaId=:id` | Array Productos en JSON                         | 200                       | 4                    |
-| aCrear un producto. Requiere autenticación.      | POST   | `/api/productos`                 | Objeto Producto en JSON con ID creado por la DB | 201                       | 5                    |
-| aActualizar un producto. Requiere autenticación. | PUT    | `/api/productos/:id`             | Objeto Producto en JSON                         | 200                       | 6                    |
-| aEliminar un producto. Requiere autenticación.   | DELETE | `/api/productos/:id`             | Confirmación y datos del producto eliminado     | 200                       | 7                    |
-| aListar categorías.                              | GET    | `/api/categorias`                | Array Categorías en JSON                        | 200                       | 8                    |
-| aObtener una categoría.                          | GET    | `/api/categorias/:id`            | Objeto Categoría en JSON                        | 200                       | 9                    |
-| Crear un usuario.                                | POST   | `/api/auth/registro`             | Objeto Usuario en JSON                          | 201                       | 10                   |
-| aAutenticar un usuario. Requiere credenciales.   | POST   | `/api/auth/login`                | Objeto Token en JSON                            | 200                       | 11                   |
+| Necesidad                                       | Método | Endpoint                         | Respuesta esperada                              | Estado principal esperado | Ejemplo de respuesta |
+| ----------------------------------------------- | ------ | -------------------------------- | ----------------------------------------------- | ------------------------- | -------------------- |
+| Status de la API.                               | GET    | `BASEURL`                        | Objeto en JSON                                  | 200                       | 1                    |
+| Listar Productos.                               | GET    | `/api/productos`                 | Array Productos en JSON                         | 200                       | 2                    |
+| Obtener un producto.                            | GET    | `/api/productos/:id`             | Objeto Producto en JSON                         | 200                       | 3                    |
+| Obtener productos de una categoría.             | GET    | `/api/productos?categoriaId=:id` | Array Productos en JSON                         | 200                       | 4                    |
+| Crear un producto. Requiere autenticación.      | POST   | `/api/productos`                 | Objeto Producto en JSON con ID creado por la DB | 201                       | 5                    |
+| Actualizar un producto. Requiere autenticación. | PUT    | `/api/productos/:id`             | Objeto Producto en JSON                         | 200                       | 6                    |
+| Eliminar un producto. Requiere autenticación.   | DELETE | `/api/productos/:id`             | Confirmación y datos del producto eliminado     | 200                       | 7                    |
+| Listar categorías.                              | GET    | `/api/categorias`                | Array Categorías en JSON                        | 200                       | 8                    |
+| Obtener una categoría.                          | GET    | `/api/categorias/:id`            | Objeto Categoría en JSON                        | 200                       | 9                    |
+| Crear un usuario.                               | POST   | `/api/auth/registro`             | Objeto Usuario en JSON                          | 201                       | 10                   |
+| Autenticar un usuario. Requiere credenciales.   | POST   | `/api/auth/login`                | Objeto Token en JSON                            | 200                       | 11                   |
 
 ## Ejemplos de respuesta
 
